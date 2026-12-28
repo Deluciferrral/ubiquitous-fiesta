@@ -1,0 +1,12 @@
+title = "quantum-blockchain-Genesis gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlisted non-secret fixtures and examples"
+paths = [
+  '''\.env\.example$''',
+  '''tests/''',
+  '''GROK_CLI_HANDOFF\.md$'''
+]

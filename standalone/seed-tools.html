@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QTC Seed Tools — Shamir + Railway</title>
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #171f3a;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --brand: #5b21b6;
+      --brand-2: #7c3aed;
+      --accent: #14b8a6;
+      --danger: #b91c1c;
+      --ok: #166534;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 10%, #1f2a4f 0%, var(--bg-1) 45%, #05070f 100%);
+      color: #e5e7eb;
+      padding: 16px;
+    }
+
+    .shell { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+
+    .banner {
+      background: linear-gradient(140deg, var(--brand) 0%, var(--brand-2) 100%);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.25);
+    }
+
+    .banner h1 { font-size: 1.35rem; margin-bottom: 6px; color: #f5f3ff; }
+    .banner p { color: #ede9fe; font-size: 0.94rem; line-height: 1.45; }
+
+    .card {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    .card h2 { font-size: 1.05rem; margin-bottom: 10px; color: #312e81; }
+    .steps { display: grid; gap: 10px; }
+    .step {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .step strong { display: block; margin-bottom: 6px; }
+
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.92rem; }
+    select, textarea, input {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .actions { display: grid; gap: 10px; margin-top: 10px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f5f3ff;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn.secondary { background: linear-gradient(135deg, #0f766e, var(--accent)); }
+    .btn.ghost { background: #334155; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .links a { color: #67e8f9; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+
+    .meta { color: var(--muted); font-size: 0.85rem; line-height: 1.4; margin-top: 8px; }
+
+    .output {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .output.ok { display: block; background: #dcfce7; color: var(--ok); border-left: 4px solid #22c55e; }
+    .output.error { display: block; background: #fee2e2; color: var(--danger); border-left: 4px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="banner">
+      <h1>Seed Security Hub</h1>
+      <p>
+        Split or recover BIP39 seeds with Shamir Secret Sharing (client-side), then import the
+        recovered phrase into your Quantum Blockchain Genesis deployment on Railway.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Workflow</h2>
+      <div class="steps">
+        <div class="step">
+          <strong>1. Shamir split / combine (offline)</strong>
+          <p class="meta">Use Bitcoiner Guide to create shares or recover a mnemonic. Processing stays in your browser.</p>
+          <div class="actions">
+            <button class="btn secondary" id="openShamirBtn" type="button">Open Shamir Tool</button>
+          </div>
+        </div>
+        <div class="step">
+          <strong>2. Choose API endpoint</strong>
+          <label for="apiEndpoint">Target deployment</label>
+          <select id="apiEndpoint">
+            <option value="production">Railway Production</option>
+            <option value="local">Local API (same host)</option>
+          </select>
+          <div class="meta" id="apiEndpointInfo"></div>
+          <div class="actions">
+            <button class="btn ghost" id="pingApiBtn" type="button">Check API Health</button>
+          </div>
+        </div>
+        <div class="step">
+          <strong>3. Import recovered seed to QTC</strong>
+          <label for="recoveredSeed">Recovered BIP39 seed phrase</label>
+          <textarea id="recoveredSeed" placeholder="Enter 12 or 24 words recovered from Shamir shares"></textarea>
+          <div class="actions">
+            <button class="btn" id="importSeedBtn" type="button">Import to QTC API</button>
+          </div>
+        </div>
+      </div>
+      <div id="result" class="output"></div>
+      <div class="meta">Never paste seeds on untrusted devices. Prefer Shamir splitting before storing backups.</div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Links</h2>
+      <div class="links">
+        <a href="https://quantum-blockchain-genesis-production.up.railway.app/" target="_blank" rel="noopener noreferrer">Railway App</a>
+        <a href="https://bitcoiner.guide/seed/#/shamir" target="_blank" rel="noopener noreferrer">Bitcoiner Shamir</a>
+        <a href="/wallet-import.html">Wallet Import</a>
+        <a href="/">Dashboard</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="api-config.js"></script>
+  <script src="seed-tools.js"></script>
+</body>
+</html>
