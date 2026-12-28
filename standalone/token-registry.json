@@ -1,0 +1,55 @@
+{
+  "name": "Quantum Genesis Token Registry",
+  "version": "1.0.0",
+  "updatedAt": "2026-06-04T00:00:00Z",
+  "tokens": [
+    {
+      "symbol": "QTC",
+      "name": "Quantum Token Credits",
+      "description": "Native chain token used for fees, staking, and swaps.",
+      "decimals": 8,
+      "logo": "⚛️",
+      "color": "#667eea"
+    },
+    {
+      "symbol": "USDT",
+      "name": "Tether USD",
+      "description": "USD-pegged stablecoin used for bridge and liquidity.",
+      "decimals": 6,
+      "logo": "💵",
+      "color": "#26a17b"
+    },
+    {
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "description": "USD-pegged stablecoin for DeFi routing and payouts.",
+      "decimals": 6,
+      "logo": "🪙",
+      "color": "#2775ca"
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "description": "Bridge-supported EVM asset for cross-chain flows.",
+      "decimals": 18,
+      "logo": "Ξ",
+      "color": "#627eea"
+    },
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "description": "Primary bridge settlement asset.",
+      "decimals": 8,
+      "logo": "₿",
+      "color": "#f7931a"
+    },
+    {
+      "symbol": "FWG",
+      "name": "FireWing",
+      "description": "Community utility token supported in QTC/FWG swaps.",
+      "decimals": 8,
+      "logo": "🔥",
+      "color": "#ef4444"
+    }
+  ]
+}

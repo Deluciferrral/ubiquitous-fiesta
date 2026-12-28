@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quantum Genesis — Browser ML-DSA Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0f1e; color: #e0e0e0; padding: 2rem; }
+    pre { background: #1a1a2e; padding: 1rem; border-radius: 8px; overflow: auto; }
+    button { background: #667eea; color: #fff; border: 0; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Browser ML-DSA-65 demo</h1>
+  <p>Loads real FIPS 204 via <code>quantum-pqc.bundle.js</code> + <code>quantum-core.js</code>.</p>
+  <button id="run">Run sign/verify + mine smoke</button>
+  <pre id="out">Click Run…</pre>
+  <script src="quantum-pqc.bundle.js"></script>
+  <script src="quantum-core.js"></script>
+  <script>
+    document.getElementById('run').onclick = async () => {
+      const out = document.getElementById('out');
+      try {
+        if (typeof QuantumPQC === 'undefined') throw new Error('QuantumPQC missing');
+        const w1 = new QuantumWallet();
+        const w2 = new QuantumWallet();
+        const chain = new QuantumBlockchain();
+        await chain.ready;
+        await chain.minePendingTransactions(w1.address);
+        const tx = w1.createTransaction(w2.address, 10, {}, { maxFee: 1 });
+        if (!tx.isValid()) throw new Error('tx invalid');
+        chain.addTransaction(tx);
+        await chain.minePendingTransactions(w1.address);
+        out.textContent = JSON.stringify({
+          algorithm: QuantumPQC.ALGORITHM,
+          from: w1.address,
+          to: w2.address,
+          balanceTo: chain.getBalance(w2.address),
+          sigLen: tx.signature.length,
+          proof: tx.quantumProof.algorithm,
+        }, null, 2);
+      } catch (e) {
+        out.textContent = String(e && e.stack || e);
+      }
+    };
+  </script>
+</body>
+</html>
